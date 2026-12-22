@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小小晶片工程師：半導體奇幻工廠</title>
+    <!-- 引入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts Noto Sans TC 繁體中文字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        brandBlue: '#0284C7',
+                        brandCyan: '#06B6D4',
+                        brandYellow: '#FACC15',
+                        brandOrange: '#F97316',
+                        brandPurple: '#8B5CF6',
+                        brandGreen: '#10B981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂動畫與視覺效果 */
+        body {
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#BAE6FD 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* 浮動動畫 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* 旋轉動畫 (塗佈光阻用) */
+        @keyframes spinFast {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-fast {
+            animation: spinFast 0.35s linear infinite;
+        }
+
+        /* 雷射光束閃爍 */
+        @keyframes laserPulse {
+            0%, 100% { opacity: 0.85; filter: drop-shadow(0 0 12px #A855F7); }
+            50% { opacity: 1; filter: drop-shadow(0 0 24px #E879F9); }
+        }
+        .animate-laser {
+            animation: laserPulse 0.6s ease-in-out infinite;
+        }
+
+        /* 離子發射動畫 */
+        @keyframes ionDrop {
+            0% { transform: translateY(-40px); opacity: 1; }
+            100% { transform: translateY(35px); opacity: 0; }
+        }
+        .ion-particle {
+            animation: ionDrop 0.8s linear infinite;
+        }
+
+        /* 彩帶慶祝動畫 */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        /* 按鈕立體按壓感 */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* 隱藏滾動條但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-40 border-b-4 border-sky-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <!-- 網站標題與吉祥物 Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchSection('intro')">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-md border-2 border-white">
+                    <!-- 可愛晶片吉祥物 SVG -->
+                    <svg class="w-8 h-8 text-white" viewBox="0 0 64 64" fill="none">
+                        <rect x="16" y="16" width="32" height="32" rx="6" fill="#FACC15" stroke="#FFF" stroke-width="3"/>
+                        <path d="M22 10V16M32 10V16M42 10V16M22 48V54M32 48V54M42 48V54M10 22H16M10 32H16M10 42H16M48 22H54M48 32H54M48 42H54" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="27" cy="30" r="2.5" fill="#1E293B"/>
+                        <circle cx="37" cy="30" r="2.5" fill="#1E293B"/>
+                        <path d="M28 36C29.5 38 34.5 38 36 36" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-tight text-sky-900">小小晶片工程師</h1>
+                    <p class="text-xs md:text-sm font-bold text-sky-600">半導體奇幻工廠大冒險</p>
+                </div>
+            </div>
+
+            <!-- 三大主題分頁按鈕 -->
+            <nav class="flex items-center gap-2 w-full md:w-auto justify-center">
+                <button id="nav-intro" onclick="switchSection('intro')" class="nav-btn flex-1 md:flex-initial px-4 py-2.5 rounded-2xl font-bold text-sm md:text-base transition-all bg-sky-500 text-white shadow-md">
+                    🏠 1. 認識半導體
+                </button>
+                <button id="nav-fab" onclick="switchSection('fab')" class="nav-btn flex-1 md:flex-initial px-4 py-2.5 rounded-2xl font-bold text-sm md:text-base transition-all bg-sky-100 text-sky-800 hover:bg-sky-200">
+                    🏭 2. 晶片誕生 6 步驟
+                </button>
+                <button id="nav-quiz" onclick="switchSection('quiz')" class="nav-btn flex-1 md:flex-initial px-4 py-2.5 rounded-2xl font-bold text-sm md:text-base transition-all bg-sky-100 text-sky-800 hover:bg-sky-200">
+                    🏆 3. 工程師檢定
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主要內容區域 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 md:py-8">
+
+        <!-- ========================================================= -->
+        <!-- 分頁 1：首頁 - 什麼是半導體？ (Intro)                     -->
+        <!-- ========================================================= -->
+        <section id="section-intro" class="space-y-8 animate-fadeIn">
+            <!-- 歡迎橫幅 -->
+            <div class="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 flex flex-col md:flex-row items-center gap-6">
+                    <div class="flex-1 space-y-3 text-center md:text-left">
+                        <span class="inline-block bg-yellow-400 text-slate-900 font-black text-xs md:text-sm px-3 py-1 rounded-full shadow-sm">
+                            👋 歡迎來到未來科技實驗室！
+                        </span>
+                        <h2 class="text-2xl md:text-4xl font-black leading-snug">
+                            晶片就像電子產品的<span class="text-yellow-300 underline decoration-wavy">「超級大腦」</span>！
+                        </h2>
+                        <p class="text-sky-100 text-base md:text-lg leading-relaxed">
+                            你知道嗎？在我們每天使用的手機、遊戲機甚至電動車裡，都住著比指甲還要小的「半導體晶片」。它每秒鐘可以計算好幾十億次，負責思考、記憶與指揮所有動作喔！
+                        </p>
+                    </div>
+                    <!-- 可愛晶片博士插圖 -->
+                    <div class="w-40 h-40 md:w-48 md:h-48 flex-shrink-0 animate-float">
+                        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-lg">
+                            <!-- 光環 -->
+                            <circle cx="100" cy="100" r="85" fill="rgba(255,255,255,0.15)"/>
+                            <!-- 晶片身體 -->
+                            <rect x="45" y="45" width="110" height="110" rx="22" fill="#1E293B" stroke="#38BDF8" stroke-width="6"/>
+                            <!-- 金屬接腳 -->
+                            <g stroke="#FACC15" stroke-width="6" stroke-linecap="round">
+                                <line x1="70" y1="25" x2="70" y2="45"/><line x1="100" y1="25" x2="100" y2="45"/><line x1="130" y1="25" x2="130" y2="45"/>
+                                <line x1="70" y1="155" x2="70" y2="175"/><line x1="100" y1="155" x2="100" y2="175"/><line x1="130" y1="155" x2="130" y2="175"/>
+                                <line x1="25" y1="70" x2="45" y2="70"/><line x1="25" y1="100" x2="45" y2="100"/><line x1="25" y1="130" x2="45" y2="130"/>
+                                <line x1="155" y1="70" x2="175" y2="70"/><line x1="155" y1="100" x2="175" y2="100"/><line x1="155" y1="130" x2="175" y2="130"/>
+                            </g>
+                            <!-- 內部電路紋路 -->
+                            <rect x="62" y="62" width="76" height="76" rx="12" fill="#0F172A" stroke="#0EA5E9" stroke-width="2"/>
+                            <!-- 可愛表情 -->
+                            <circle cx="84" cy="95" r="7" fill="#38BDF8"/>
+                            <circle cx="86" cy="93" r="2.5" fill="#FFF"/>
+                            <circle cx="116" cy="95" r="7" fill="#38BDF8"/>
+                            <circle cx="118" cy="93" r="2.5" fill="#FFF"/>
+                            <path d="M88 114 Q100 126 112 114" stroke="#FACC15" stroke-width="5" stroke-linecap="round" fill="none"/>
+                            <!-- 腮紅 -->
+                            <ellipse cx="74" cy="107" rx="6" ry="3.5" fill="#F43F5E" opacity="0.7"/>
+                            <ellipse cx="126" cy="107" rx="6" ry="3.5" fill="#F43F5E" opacity="0.7"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互動探索區 1：尋找生活中的晶片大腦 -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-lg border-2 border-sky-100">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-3xl">🔍</span>
+                    <h3 class="text-xl md:text-2xl font-black text-slate-800">點擊探索：誰的肚子裡藏著「晶片大腦」？</h3>
+                </div>
+                <p class="text-slate-600 mb-6 text-sm md:text-base">點一點下面四個常見的物品，看看晶片在裡面幫了什麼大忙！</p>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <!-- 物品 1：智慧型手機 -->
+                    <button onclick="inspectItem('phone')" id="item-btn-phone" class="item-card group p-4 rounded-2xl border-4 border-sky-400 bg-sky-50 flex flex-col items-center gap-3 transition-all hover:scale-105 cursor-pointer">
+                        <div class="w-20 h-20 rounded-2xl bg-white flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform">
+                            <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                <rect x="18" y="6" width="28" height="52" rx="6" fill="#334155" stroke="#0EA5E9" stroke-width="3"/>
+                                <rect x="21" y="12" width="22" height="38" rx="2" fill="#BAE6FD"/>
+                                <circle cx="32" cy="54" r="2" fill="#94A3B8"/>
+                                <path d="M27 28L31 32L38 24" stroke="#0284C7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span class="font-black text-slate-800 text-base md:text-lg">智慧型手機</span>
+                    </button>
+
+                    <!-- 物品 2：掌上遊戲機 -->
+                    <button onclick="inspectItem('console')" id="item-btn-console" class="item-card group p-4 rounded-2xl border-4 border-slate-200 bg-slate-50 flex flex-col items-center gap-3 transition-all hover:scale-105 cursor-pointer">
+                        <div class="w-20 h-20 rounded-2xl bg-white flex items-center justify-center shadow-sm group-hover:-rotate-6 transition-transform">
+                            <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                <rect x="6" y="18" width="52" height="28" rx="8" fill="#F43F5E" stroke="#1E293B" stroke-width="3"/>
+                                <rect x="18" y="22" width="28" height="20" rx="2" fill="#FEF08A"/>
+                                <path d="M12 29V35M9 32H15" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/>
+                                <circle cx="51" cy="29" r="2" fill="#38BDF8"/>
+                                <circle cx="51" cy="35" r="2" fill="#FACC15"/>
+                            </svg>
+                        </div>
+                        <span class="font-black text-slate-800 text-base md:text-lg">掌上遊戲機</span>
+                    </button>
+
+                    <!-- 物品 3：未來電動車 -->
+                    <button onclick="inspectItem('car')" id="item-btn-car" class="item-card group p-4 rounded-2xl border-4 border-slate-200 bg-slate-50 flex flex-col items-center gap-3 transition-all hover:scale-105 cursor-pointer">
+                        <div class="w-20 h-20 rounded-2xl bg-white flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform">
+                            <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                <path d="M12 36L18 22H46L52 36H56V46H8V36H12Z" fill="#10B981" stroke="#065F46" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="M20 25H44L48 35H16L20 25Z" fill="#A7F3D0"/>
+                                <circle cx="18" cy="46" r="6" fill="#1E293B"/>
+                                <circle cx="46" cy="46" r="6" fill="#1E293B"/>
+                                <path d="M32 28L29 33H33L31 38" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="font-black text-slate-800 text-base md:text-lg">未來電動車</span>
+                    </button>
+
+                    <!-- 物品 4：運動智慧手錶 -->
+                    <button onclick="inspectItem('watch')" id="item-btn-watch" class="item-card group p-4 rounded-2xl border-4 border-slate-200 bg-slate-50 flex flex-col items-center gap-3 transition-all hover:scale-105 cursor-pointer">
+                        <div class="w-20 h-20 rounded-2xl bg-white flex items-center justify-center shadow-sm group-hover:-rotate-6 transition-transform">
+                            <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
+                                <rect x="24" y="6" width="16" height="52" rx="4" fill="#8B5CF6"/>
+                                <rect x="17" y="17" width="30" height="30" rx="8" fill="#1E293B" stroke="#C4B5FD" stroke-width="3"/>
+                                <path d="M26 32C26 29 29 28 32 31C35 28 38 29 38 32C38 36 32 40 32 40C32 40 26 36 26 32Z" fill="#F43F5E"/>
+                            </svg>
+                        </div>
+                        <span class="font-black text-slate-800 text-base md:text-lg">智慧手錶</span>
+                    </button>
+                </div>
+
+                <!-- 物品透視說明框 -->
+                <div id="item-detail-box" class="bg-gradient-to-r from-amber-50 to-yellow-50 border-2 border-amber-300 rounded-2xl p-5 flex flex-col md:flex-row items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-400 text-white flex items-center justify-center text-3xl flex-shrink-0 shadow">
+                        📱
+                    </div>
+                    <div>
+                        <h4 id="item-detail-title" class="text-lg md:text-xl font-black text-amber-900">智慧型手機裡的「全能指揮官」</h4>
+                        <p id="item-detail-desc" class="text-slate-700 text-sm md:text-base mt-1">
+                            一支手機裡藏了超過 <strong class="text-amber-700">10 顆以上</strong>不同的晶片！有的負責拍出美美的照片、有的負責連上 Wi-Fi 網路，還有一顆最聰明的處理器晶片負責讓你順暢看影片、傳訊息！
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互動探索區 2：無塵室的秘密 (Bunny Suit) -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-lg border-2 border-purple-100">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-5 flex flex-col items-center">
+                        <!-- 無塵衣工程師 SVG -->
+                        <div class="relative w-56 h-56 bg-gradient-to-b from-purple-100 to-sky-100 rounded-3xl p-4 flex items-center justify-center border-2 border-purple-200">
+                            <svg id="bunny-suit-svg" viewBox="0 0 200 200" class="w-full h-full">
+                                <!-- 身體 (全罩式無塵衣) -->
+                                <path d="M55 185 C55 135 145 135 145 185 Z" fill="#FFFFFF" stroke="#38BDF8" stroke-width="4"/>
+                                <line x1="100" y1="142" x2="100" y2="185" stroke="#BAE6FD" stroke-width="3"/>
+                                <!-- 頭部頭套 -->
+                                <rect x="62" y="38" width="76" height="92" rx="38" fill="#FFFFFF" stroke="#38BDF8" stroke-width="4"/>
+                                <!-- 護目鏡與臉部 -->
+                                <rect x="72" y="64" width="56" height="28" rx="12" fill="#BAE6FD" stroke="#0284C7" stroke-width="3"/>
+                                <circle cx="88" cy="78" r="4" fill="#1E293B"/>
+                                <circle cx="112" cy="78" r="4" fill="#1E293B"/>
+                                <!-- 無塵口罩 -->
+                                <path d="M74 96 Q100 102 126 96 L122 118 Q100 126 78 118 Z" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="2"/>
+                                <!-- 兔耳朵趣味裝飾 (可切換) -->
+                                <g id="bunny-ears" class="hidden">
+                                    <ellipse cx="82" cy="24" rx="8" ry="20" fill="#FFF" stroke="#38BDF8" stroke-width="3"/>
+                                    <ellipse cx="118" cy="24" rx="8" ry="20" fill="#FFF" stroke="#38BDF8" stroke-width="3"/>
+                                </g>
+                                <!-- 灰塵微粒 (預設顯示，點擊吸塵後消失) -->
+                                <g id="dust-particles">
+                                    <circle cx="35" cy="50" r="5" fill="#94A3B8"/><text x="22" y="42" font-size="10" fill="#64748B">灰塵</text>
+                                    <circle cx="165" cy="70" r="6" fill="#94A3B8"/><text x="152" y="60" font-size="10" fill="#64748B">皮屑</text>
+                                    <circle cx="40" cy="140" r="4" fill="#94A3B8"/>
+                                    <circle cx="160" cy="135" r="5" fill="#94A3B8"/>
+                                </g>
+                            </svg>
+                            <span id="cleanroom-badge" class="absolute top-3 right-3 bg-rose-500 text-white text-xs font-black px-2.5 py-1 rounded-full">
+                                ⚠️ 偵測到灰塵！
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-7 space-y-4">
+                        <span class="inline-block bg-purple-100 text-purple-800 font-black text-xs px-3 py-1 rounded-full">
+                            🛡️ 工廠安全守則
+                        </span>
+                        <h3 class="text-xl md:text-2xl font-black text-slate-800">
+                            為什麼工程師要穿得像「太空兔子裝」？
+                        </h3>
+                        <p class="text-slate-600 text-sm md:text-base leading-relaxed">
+                            晶片上的電路比我們的頭髮還要細上<strong class="text-purple-600">一萬倍</strong>！如果有一粒小小的灰塵或頭皮屑掉在晶片上，就像一顆大巨石砸在高速公路上，晶片就會壞掉喔！
+                        </p>
+                        <p class="text-slate-600 text-sm md:text-base leading-relaxed">
+                            所以製造晶片的<strong>「無塵室」</strong>比醫院的手術室還要乾淨一萬倍，工程師必須從頭到腳穿上連身「無塵衣（英文暱稱 Bunny Suit 兔子裝）」才能進去！
+                        </p>
+                        <div class="pt-2 flex flex-wrap gap-3">
+                            <button onclick="activateAirShower()" id="air-shower-btn" class="btn-3d bg-purple-600 hover:bg-purple-500 text-white font-black px-5 py-3 rounded-2xl text-sm md:text-base flex items-center gap-2 cursor-pointer">
+                                💨 啟動無塵室「空氣浴塵室」吹走灰塵！
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 前往下一階段大按鈕 -->
+            <div class="text-center pt-2">
+                <button onclick="switchSection('fab')" class="btn-3d bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-black text-lg md:text-xl px-8 py-4 rounded-3xl inline-flex items-center gap-3 cursor-pointer">
+                    <span>出發！進入晶片誕生 6 步驟工廠</span>
+                    <span class="text-2xl">🚀</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 分頁 2：核心互動工廠 - 晶片誕生 6 步驟 (Fab Process)       -->
+        <!-- ========================================================= -->
+        <section id="section-fab" class="hidden space-y-6">
+            <!-- 步驟進度條導覽 -->
+            <div class="bg-white rounded-3xl p-4 md:p-5 shadow-md border-2 border-sky-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-lg md:text-xl font-black text-slate-800 flex items-center gap-2">
+                        <span>🏭 半導體奇幻生產線</span>
+                        <span id="fab-progress-text" class="text-xs md:text-sm bg-sky-100 text-sky-700 px-3 py-1 rounded-full">完成進度：0 / 6 站</span>
+                    </h2>
+                    <span class="text-xs text-slate-500 hidden sm:inline">點擊下方關卡切換步驟</span>
+                </div>
+
+                <!-- 6 步驟按鈕列 -->
+                <div class="grid grid-cols-3 md:grid-cols-6 gap-2" id="step-tabs-container">
+                    <!-- 由 JS 動態渲染 6 個步驟標籤 -->
+                </div>
+            </div>
+
+            <!-- 互動工廠主舞台 -->
+            <div class="bg-white rounded-3xl shadow-xl border-4 border-sky-200 overflow-hidden">
+                <!-- 步驟標題列 -->
+                <div id="step-header" class="bg-gradient-to-r from-sky-500 to-blue-600 p-5 md:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span id="step-badge" class="bg-white/20 text-white text-xs font-black px-3 py-1 rounded-full">第 1 站 / 共 6 站</span>
+                        <h3 id="step-title" class="text-2xl md:text-3xl font-black mt-1">步驟 1：沙子變晶圓（拉晶與切片）</h3>
+                    </div>
+                    <div id="step-status-pill" class="self-start sm:self-center bg-amber-400 text-slate-900 font-black px-4 py-1.5 rounded-2xl text-sm shadow">
+                        ⏳ 等待工程師操作...
+                    </div>
+                </div>
+
+                <!-- 舞台內容：左側互動動畫機器 + 右側故事解說 -->
+                <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    
+                    <!-- 左側：互動實驗台 (佔 7 欄) -->
+                    <div class="lg:col-span-7 flex flex-col items-center">
+                        <div class="w-full aspect-[4/3] max-h-[380px] bg-slate-900 rounded-3xl border-4 border-slate-700 relative overflow-hidden flex items-center justify-center shadow-inner p-4" id="interactive-stage">
+                            <!-- 動態注入每一步的專屬 SVG 互動實驗室 -->
+                        </div>
+
+                        <!-- 互動操作控制區 -->
+                        <div class="w-full mt-5 flex flex-col items-center gap-3" id="interactive-controls">
+                            <!-- 動態注入每一步的操作按鈕 -->
+                        </div>
+                    </div>
+
+                    <!-- 右側：童趣故事與原理說明 (佔 5 欄) -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <!-- 生活小比喻卡片 -->
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                            <div class="flex items-center gap-2 text-amber-800 font-black text-base mb-1">
+                                <span>💡 超級比喻：</span>
+                                <span id="step-metaphor-title">就像煎出超級薄的亮晶晶鬆餅！</span>
+                            </div>
+                            <p id="step-metaphor-desc" class="text-slate-700 text-sm md:text-base leading-relaxed">
+                                我們把海邊或山裡的石英砂高溫融化，拉成一根巨大的「矽晶柱」，再像切火腿一樣把它切成一片片薄如紙張、亮如鏡子的「晶圓」！
+                            </p>
+                        </div>
+
+                        <!-- 科學小知識 -->
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-2">
+                            <h4 class="font-black text-sky-900 text-base flex items-center gap-2">
+                                <span>🔬 工程師筆記：這一步在做什麼？</span>
+                            </h4>
+                            <p id="step-science-desc" class="text-slate-700 text-sm md:text-base leading-relaxed">
+                                沙子裡含有豐富的「矽（Silicon）」，它是半導體最重要的主角。經過純化與高溫提煉後，會變成純度高達 99.9999999% 的單晶矽晶圓，這就是蓋晶片大樓的「地基」！
+                            </p>
+                        </div>
+
+                        <!-- 上一步 / 下一步導覽 -->
+                        <div class="flex items-center justify-between pt-2 gap-3">
+                            <button id="prev-step-btn" onclick="changeStep(-1)" class="btn-3d flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black py-3 px-4 rounded-2xl text-sm md:text-base cursor-pointer disabled:opacity-40">
+                                ⬅️ 上一步
+                            </button>
+                            <button id="next-step-btn" onclick="changeStep(1)" class="btn-3d flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-black py-3 px-4 rounded-2xl text-sm md:text-base cursor-pointer">
+                                下一步 ➡️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 分頁 3：闖關大挑戰 - 小小工程師檢定 (Quiz & Certificate)   -->
+        <!-- ========================================================= -->
+        <section id="section-quiz" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border-4 border-amber-200">
+                <!-- 測驗標題 -->
+                <div class="text-center max-w-2xl mx-auto mb-6">
+                    <span class="inline-block bg-amber-100 text-amber-800 font-black text-xs md:text-sm px-4 py-1.5 rounded-full mb-2">
+                        🎓 終極考驗：集滿 5 顆星星領取證書！
+                    </span>
+                    <h2 class="text-2xl md:text-3xl font-black text-slate-800">小小晶片工程師檢定考</h2>
+                    <p class="text-slate-600 text-sm md:text-base mt-1">運用剛才在奇幻工廠學到的知識，幫晶片博士解決 5 個任務吧！</p>
+                </div>
+
+                <!-- 測驗進行區 -->
+                <div id="quiz-container" class="max-w-3xl mx-auto">
+                    <!-- 進度星星列 -->
+                    <div class="flex items-center justify-between bg-slate-100 rounded-2xl p-3 mb-6">
+                        <span id="quiz-q-number" class="font-black text-slate-700 text-sm md:text-base">第 1 題 / 共 5 題</span>
+                        <div class="flex items-center gap-1.5 text-xl" id="quiz-stars">
+                            <span>☆</span><span>☆</span><span>☆</span><span>☆</span><span>☆</span>
+                        </div>
+                    </div>
+
+                    <!-- 題目卡片 -->
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-6 mb-6">
+                        <p id="quiz-question-text" class="text-lg md:text-xl font-black text-slate-800 leading-relaxed">
+                            題目載入中...
+                        </p>
+                    </div>
+
+                    <!-- 選項按鈕列表 -->
+                    <div id="quiz-options" class="grid grid-cols-1 gap-3 mb-6">
+                        <!-- 由 JS 動態生成選項 -->
+                    </div>
+
+                    <!-- 即時解答回饋區 -->
+                    <div id="quiz-feedback" class="hidden rounded-2xl p-5 mb-6 border-2">
+                        <h4 id="quiz-feedback-title" class="font-black text-lg mb-1"></h4>
+                        <p id="quiz-feedback-desc" class="text-sm md:text-base"></p>
+                    </div>
+
+                    <!-- 下一題按鈕 -->
+                    <div class="text-right">
+                        <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-8 py-3.5 rounded-2xl text-base md:text-lg cursor-pointer">
+                            繼續下一題 ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 測驗完成：榮譽工程師證書區 (預設隱藏) -->
+                <div id="certificate-container" class="hidden max-w-3xl mx-auto space-y-6 animate-fadeIn">
+                    <div class="text-center space-y-2">
+                        <div class="text-5xl">🎉🏆🎉</div>
+                        <h3 class="text-2xl md:text-3xl font-black text-amber-600">恭喜通過小小工程師檢定！</h3>
+                        <p class="text-slate-600">快輸入你的名字，領取專屬的「榮譽小小晶片工程師證書」吧！</p>
+                        
+                        <!-- 輸入名字框 -->
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
+                            <input type="text" id="student-name-input" maxlength="12" placeholder="請輸入你的名字（例如：王小明）" 
+                                class="border-2 border-amber-400 rounded-2xl px-4 py-2.5 text-center font-bold text-lg focus:outline-none focus:ring-4 focus:ring-amber-200 w-64"
+                                oninput="updateCertificateName(this.value)">
+                            <button onclick="fireConfetti()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-5 py-2.5 rounded-2xl cursor-pointer">
+                                ✨ 放煙火慶祝！
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 精美證書卡片 -->
+                    <div id="certificate-card" class="bg-gradient-to-br from-amber-50 via-white to-sky-50 border-8 border-double border-amber-400 rounded-3xl p-6 md:p-10 shadow-2xl relative overflow-hidden text-center">
+                        <!-- 角落裝飾 -->
+                        <div class="absolute top-3 left-3 text-2xl opacity-40">💠</div>
+                        <div class="absolute top-3 right-3 text-2xl opacity-40">💠</div>
+                        <div class="absolute bottom-3 left-3 text-2xl opacity-40">💠</div>
+                        <div class="absolute bottom-3 right-3 text-2xl opacity-40">💠</div>
+
+                        <div class="inline-block bg-amber-400 text-slate-900 font-black text-xs px-4 py-1 rounded-full tracking-widest mb-3">
+                            SEMICONDUCTOR FANTASY FAB
+                        </div>
+                        <h4 class="text-2xl md:text-4xl font-black text-slate-800 tracking-wide mb-2">
+                            榮譽小小晶片工程師證書
+                        </h4>
+                        <p class="text-slate-500 font-bold text-sm mb-6">茲證明</p>
+
+                        <div class="border-b-4 border-dashed border-sky-400 max-w-xs mx-auto pb-2 mb-6">
+                            <span id="cert-student-name" class="text-3xl md:text-4xl font-black text-sky-600">
+                                超級小工程師
+                            </span>
+                        </div>
+
+                        <p class="text-slate-700 text-sm md:text-base max-w-lg mx-auto leading-relaxed mb-6">
+                            順利完成「半導體奇幻工廠」六大製程實習任務，並通過晶片博士的嚴格檢定考，展現出傑出的科學探索精神與創造力！
+                        </p>
+
+                        <div class="flex items-center justify-between max-w-md mx-auto pt-4 border-t border-slate-200 text-xs md:text-sm font-bold text-slate-500">
+                            <div>
+                                <p>簽發單位：半導體奇幻工廠</p>
+                                <p id="cert-date">日期：2026 年</p>
+                            </div>
+                            <!-- 金色獎章 SVG -->
+                            <div class="w-16 h-16">
+                                <svg viewBox="0 0 64 64" class="w-full h-full">
+                                    <circle cx="32" cy="28" r="20" fill="#FACC15" stroke="#D97706" stroke-width="3"/>
+                                    <path d="M22 44L18 60L32 53L46 60L42 44" fill="#EF4444"/>
+                                    <text x="32" y="33" text-anchor="middle" font-size="14" font-weight="900" fill="#92400E">PASS</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="resetQuiz()" class="text-sky-600 hover:text-sky-800 font-bold underline text-sm cursor-pointer">
+                            🔄 重新挑戰一次測驗
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t-2 border-sky-100 py-4 text-center text-xs md:text-sm text-slate-500 mt-8">
+        <p>💡 專為國小 4-6 年級設計的半導體科普互動樂園 ｜ 動動手，探索微小世界的大奧秘！</p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JavaScript 互動邏輯引擎                                   -->
+    <!-- ========================================================= -->
+    <script>
+        // -----------------------------------------------------------
+        // 1. 全域狀態管理
+        // -----------------------------------------------------------
+        let currentSection = 'intro';
+        let currentStep = 0; // 0 ~ 5 對應步驟 1 ~ 6
+        const completedSteps = [false, false, false, false, false, false];
+        let stepSubState = 0; // 用於每個步驟內部的小階段互動
+
+        // -----------------------------------------------------------
+        // 2. 分頁切換功能
+        // -----------------------------------------------------------
+        function switchSection(sectionId) {
+            currentSection = sectionId;
+            ['intro', 'fab', 'quiz'].forEach(id => {
+                const sec = document.getElementById(`section-${id}`);
+                const btn = document.getElementById(`nav-${id}`);
+                if (id === sectionId) {
+                    sec.classList.remove('hidden');
+                    btn.classList.remove('bg-sky-100', 'text-sky-800', 'hover:bg-sky-200');
+                    btn.classList.add('bg-sky-500', 'text-white', 'shadow-md');
+                } else {
+                    sec.classList.add('hidden');
+                    btn.classList.remove('bg-sky-500', 'text-white', 'shadow-md');
+                    btn.classList.add('bg-sky-100', 'text-sky-800', 'hover:bg-sky-200');
+                }
+            });
+
+            if (sectionId === 'fab') {
+                renderFabStep();
+            } else if (sectionId === 'quiz') {
+                initQuiz();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // -----------------------------------------------------------
+        // 3. 首頁互動：探索日常物品與無塵室
+        // -----------------------------------------------------------
+        const itemData = {
+            phone: {
+                icon: '📱',
+                title: '智慧型手機裡的「全能指揮官」',
+                desc: '一支手機裡藏了超過 10 顆不同的晶片！有的負責拍出美美的照片、有的負責連上 Wi-Fi 網路，還有一顆最聰明的處理器晶片負責讓你順暢看影片、傳訊息！'
+            },
+            console: {
+                icon: '🎮',
+                title: '掌上遊戲機裡的「超級畫家」',
+                desc: '當你在玩賽車或冒險遊戲時，遊戲機裡的「繪圖晶片（GPU）」每秒鐘會畫出幾十張超立體、超漂亮的遊戲畫面，讓你玩起來一點都不卡頓！'
+            },
+            car: {
+                icon: '🚗',
+                title: '未來電動車裡的「安全駕駛員」',
+                desc: '現代的電動車就像一台裝了輪子的超級電腦！車子裡有上千顆晶片，負責控制電池電力、感應路上的行人與紅綠燈，保護大家平安回家。'
+            },
+            watch: {
+                icon: '⌚',
+                title: '智慧手錶裡的「貼身小醫生」',
+                desc: '這麼小的手錶裡也有超迷你的省電晶片！它能隨時計算你今天走了幾步路、測量你的心跳速度，還能提醒你該起來動一動囉！'
+            }
+        };
+
+        function inspectItem(key) {
+            // 更新卡片外框樣式
+            ['phone', 'console', 'car', 'watch'].forEach(k => {
+                const btn = document.getElementById(`item-btn-${k}`);
+                if (k === key) {
+                    btn.classList.remove('border-slate-200', 'bg-slate-50');
+                    btn.classList.add('border-sky-400', 'bg-sky-50');
+                } else {
+                    btn.classList.remove('border-sky-400', 'bg-sky-50');
+                    btn.classList.add('border-slate-200', 'bg-slate-50');
+                }
+            });
+
+            // 更新說明文字
+            const info = itemData[key];
+            const box = document.getElementById('item-detail-box');
+            box.innerHTML = `
+                <div class="w-14 h-14 rounded-2xl bg-amber-400 text-white flex items-center justify-center text-3xl flex-shrink-0 shadow">
+                    ${info.icon}
+                </div>
+                <div>
+                    <h4 class="text-lg md:text-xl font-black text-amber-900">${info.title}</h4>
+                    <p class="text-slate-700 text-sm md:text-base mt-1">${info.desc}</p>
+                </div>
+            `;
+        }
+
+        function activateAirShower() {
+            const dust = document.getElementById('dust-particles');
+            const ears = document.getElementById('bunny-ears');
+            const badge = document.getElementById('cleanroom-badge');
+            const btn = document.getElementById('air-shower-btn');
+
+            dust.classList.add('hidden');
+            ears.classList.remove('hidden');
+            badge.className = 'absolute top-3 right-3 bg-emerald-500 text-white text-xs font-black px-2.5 py-1 rounded-full';
+            badge.textContent = '✨ 100% 超級無塵！';
+            btn.textContent = '✅ 太棒了！已經變身無塵室兔子工程師！';
+            btn.classList.remove('bg-purple-600', 'hover:bg-purple-500');
+            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+        }
+
+        // -----------------------------------------------------------
+        // 4. 核心互動工廠：6 步驟資料與互動實驗室
+        // -----------------------------------------------------------
+        const fabSteps = [
+            {
+                shortTitle: '1. 沙子變晶圓',
+                title: '步驟 1：沙子變晶圓（拉晶與切片）',
+                metaphorTitle: '就像煎出超級薄的亮晶晶鬆餅！',
+                metaphorDesc: '我們把富含矽的石英砂放進超大火爐融化，慢慢拉成一根巨大的「矽晶柱」，再像切火腿一樣把它切成一片片薄如紙張、亮如鏡子的「晶圓」！',
+                scienceDesc: '沙子裡含有「矽（Silicon）」，是製作晶片最棒的材料。晶圓的純度高達 99.9999999%，表面光滑得像鏡子一樣，準備好在上面蓋電路城堡囉！'
+            },
+            {
+                shortTitle: '2. 塗上感光膠',
+                title: '步驟 2：塗上魔法感光膠（塗佈光阻）',
+                metaphorTitle: '就像旋轉畫盤甩出均勻的魔法顏料！',
+                metaphorDesc: '在晶圓正中央滴上一滴「光阻劑」（一種遇到光就會變身的魔法藥水），接著讓晶圓像陀螺一樣高速旋轉，離心力就會把藥水鋪得又平又均勻！',
+                scienceDesc: '「光阻劑」對特定顏色的光非常敏感。旋轉塗佈的厚度必須非常精準，甚至比細菌還要薄，這樣等一下照光時才能印出超清晰的電路圖案。'
+            },
+            {
+                shortTitle: '3. 光的魔法印刷',
+                title: '步驟 3：光的魔法印刷（微影曝光）',
+                metaphorTitle: '就像用超級縮小燈投影出電路迷宮！',
+                metaphorDesc: '工程師把畫滿精密電路的「光罩」放在上方，發射神奇的極紫外光（EUV）穿過光罩和縮小透鏡，把迷宮圖案「印」在晶圓的感光膠上！',
+                scienceDesc: '這是半導體製程中最關鍵的「微影技術」！透過光學透鏡組，能把光罩上的電路圖案縮小好幾倍，精準投影在晶圓上，一次就能印出好幾十億條奈米級線路。'
+            },
+            {
+                shortTitle: '4. 雕刻電路迷宮',
+                title: '步驟 4：雕刻電路迷宮（蝕刻）',
+                metaphorTitle: '就像用微小的電漿小刻刀雕出立體河道！',
+                metaphorDesc: '照過光的感光膠變軟被洗掉後，我們派出「電漿離子大軍」像微型噴砂機一樣，把沒有保護的地方往下雕刻，挖出一條條立體的電路溝槽！',
+                scienceDesc: '「蝕刻（Etching）」分為濕式與乾式電漿蝕刻。它能精準地把不需要的材料移除，在晶圓表面刻出深邃又整齊的 3D 立體結構，用來容納未來的電子元件。'
+            },
+            {
+                shortTitle: '5. 導電高速公路',
+                title: '步驟 5：鋪設導電高速公路（沉積與離子植入）',
+                metaphorTitle: '幫電路溝槽鋪上銅線柏油路並派駐指揮官！',
+                metaphorDesc: '挖好溝槽後，我們填入導電性超強的「銅」金屬當作高速公路，再把特殊的「離子」射進矽晶圓裡，控制電流什麼時候要通車、什麼時候要停車！',
+                scienceDesc: '純矽原本不太容易導電，透過「離子植入」加入微量的硼或磷原子，就能變成會控制電流開關的電晶體；再加上「薄膜沉積」鋪設多層金屬導線，立體電路就完成了！'
+            },
+            {
+                shortTitle: '6. 切割與穿盔甲',
+                title: '步驟 6：切割、穿盔甲與測試（封裝測試）',
+                metaphorTitle: '把大煎餅切成小方塊，穿上黑色保護盔甲！',
+                metaphorDesc: '一片晶圓上住了好幾百顆晶片！我們用鑽石刀把它們一顆顆切開，裝進堅固的黑色保護殼（封裝），接上金屬小腳腳，最後通電測試確認 100% 健康就大功告成啦！',
+                scienceDesc: '剛切下來的「晶粒（Die）」非常脆弱，怕水氣也怕碰撞。「封裝」能保護晶片並幫助散熱，金屬接腳則讓晶片能順利裝進手機或電腦的主機板上工作。'
+            }
+        ];
+
+        // 渲染頂部 6 個步驟標籤
+        function renderStepTabs() {
+            const container = document.getElementById('step-tabs-container');
+            container.innerHTML = fabSteps.map((step, idx) => {
+                const isActive = idx === currentStep;
+                const isDone = completedSteps[idx];
+                let btnClass = 'p-2.5 rounded-2xl font-bold text-xs md:text-sm text-center transition-all cursor-pointer border-2 ';
+                if (isActive) {
+                    btnClass += 'bg-sky-500 text-white border-sky-600 shadow-md scale-105';
+                } else if (isDone) {
+                    btnClass += 'bg-emerald-50 text-emerald-800 border-emerald-400 hover:bg-emerald-100';
+                } else {
+                    btnClass += 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                }
+                return `
+                    <button onclick="goToStep(${idx})" class="${btnClass}">
+                        <div>${isDone ? '✅' : '🔹'} 第 ${idx + 1} 站</div>
+                        <div class="truncate mt-0.5">${step.shortTitle.split('. ')[1]}</div>
+                    </button>
+                `;
+            }).join('');
+
+            const doneCount = completedSteps.filter(Boolean).length;
+            document.getElementById('fab-progress-text').textContent = `完成進度：${doneCount} / 6 站`;
+        }
+
+        function goToStep(idx) {
+            currentStep = idx;
+            stepSubState = 0;
+            renderFabStep();
+        }
+
+        function changeStep(delta) {
+            const next = currentStep + delta;
+            if (next >= 0 && next < fabSteps.length) {
+                goToStep(next);
+            } else if (next >= fabSteps.length) {
+                switchSection('quiz');
+            }
+        }
+
+        // 標記當前步驟已完成
+        function markCurrentStepComplete() {
+            completedSteps[currentStep] = true;
+            renderStepTabs();
+            const pill = document.getElementById('step-status-pill');
+            pill.className = 'self-start sm:self-center bg-emerald-400 text-slate-900 font-black px-4 py-1.5 rounded-2xl text-sm shadow';
+            pill.textContent = '🎉 本站任務完成！';
+        }
+
+        // 渲染當前步驟的完整內容與互動舞台
+        function renderFabStep() {
+            renderStepTabs();
+            const data = fabSteps[currentStep];
+
+            document.getElementById('step-badge').textContent = `第 ${currentStep + 1} 站 / 共 6 站`;
+            document.getElementById('step-title').textContent = data.title;
+            document.getElementById('step-metaphor-title').textContent = data.metaphorTitle;
+            document.getElementById('step-metaphor-desc').textContent = data.metaphorDesc;
+            document.getElementById('step-science-desc').textContent = data.scienceDesc;
+
+            const pill = document.getElementById('step-status-pill');
+            if (completedSteps[currentStep]) {
+                pill.className = 'self-start sm:self-center bg-emerald-400 text-slate-900 font-black px-4 py-1.5 rounded-2xl text-sm shadow';
+                pill.textContent = '🎉 本站任務完成！';
+            } else {
+                pill.className = 'self-start sm:self-center bg-amber-400 text-slate-900 font-black px-4 py-1.5 rounded-2xl text-sm shadow';
+                pill.textContent = '👇 請點擊下方按鈕操作機器！';
+            }
+
+            // 更新上下一步按鈕狀態
+            document.getElementById('prev-step-btn').disabled = (currentStep === 0);
+            const nextBtn = document.getElementById('next-step-btn');
+            if (currentStep === fabSteps.length - 1) {
+                nextBtn.textContent = '前往工程師檢定考 🏆';
+                nextBtn.className = 'btn-3d flex-1 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black py-3 px-4 rounded-2xl text-sm md:text-base cursor-pointer';
+            } else {
+                nextBtn.textContent = '下一步 ➡️';
+                nextBtn.className = 'btn-3d flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-black py-3 px-4 rounded-2xl text-sm md:text-base cursor-pointer';
+            }
+
+            // 根據步驟渲染專屬互動實驗台
+            renderStepInteractiveMachine();
+        }
+
+        // -----------------------------------------------------------
+        // 5. 各步驟專屬 SVG 互動實驗室渲染器
+        // -----------------------------------------------------------
+        function renderStepInteractiveMachine() {
+            const stage = document.getElementById('interactive-stage');
+            const controls = document.getElementById('interactive-controls');
+
+            // === 步驟 1：沙子變晶圓 (0: 石英砂 -> 1: 高溫拉晶柱 -> 2: 切片亮晶晶晶圓) ===
+            if (currentStep === 0) {
+                if (stepSubState === 0) {
+                    stage.innerHTML = `
+                        <svg viewBox="0 0 320 220" class="w-full h-full">
+                            <text x="160" y="30" text-anchor="middle" fill="#38BDF8" font-size="14" font-weight="bold">材料準備：純淨的石英砂</text>
+                            <!-- 坩堝爐 -->
+                            <path d="M90 110 H230 L215 185 H105 Z" fill="#475569" stroke="#94A3B8" stroke-width="3"/>
+                            <!-- 沙子堆 -->
+                            <path d="M100 135 Q160 95 220 135 L210 180 H110 Z" fill="#FDE047"/>
+                            <circle cx="140" cy="130" r="3" fill="#CA8A04"/><circle cx="175" cy="125" r="4" fill="#CA8A04"/><circle cx="160" cy="145" r="3" fill="#CA8A04"/>
+                            <text x="160" y="165" text-anchor="middle" fill="#713F12" font-size="13" font-weight="bold">石英砂 (SiO₂)</text>
+                        </svg>
+                    `;
+                    controls.innerHTML = `
+                        <button onclick="stepSubState=1; renderStepInteractiveMachine();" class="btn-3d bg-orange-500 hover:bg-orange-400 text-white font-black px-6 py-3 rounded-2xl text-base cursor-pointer">
+                            🔥 步驟 1A：點火高溫融化並拉出「矽晶柱」！
+                        </button>
+                    `;
+                } else if (stepSubState === 1) {
+                    stage.innerHTML = `
+                        <svg viewBox="0 0 320 220" class="w-full h-full">
+                            <text x="160" y="26" text-anchor="middle" fill="#FACC15" font-size="14" font-weight="bold">1400°C 高溫提煉：巨大單晶矽晶柱誕生！</text>
+                            <!-- 拉晶線 -->
+                            <line x1="160" y1="35" x2="160" y2="55" stroke="#CBD5E1" stroke-width="3"/>
+                            <!-- 晶柱 -->
+                            <path d="M160 55 L185 75 V150 L160 165 L135 150 V75 Z" fill="url(#ingotGrad)" stroke="#38BDF8" stroke-width="2"/>
+                            <defs>
+                                <linearGradient id="ingotGrad" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#334155"/>
+                                    <stop offset="40%" stop-color="#94A3B8"/>
+                                    <stop offset="70%" stop-color="#E2E8F0"/>
+                                    <stop offset="100%" stop-color="#475569"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- 底部岩漿 -->
+                            <ellipse cx="160" cy="185" rx="65" ry="15" fill="#F97316"/>
+                            <text x="160" y="212" text-anchor="middle" fill="#FDBA74" font-size="12">重達上百公斤的純矽晶柱！</text>
+                        </svg>
+                    `;
+                    controls.innerHTML = `
+                        <button onclick="stepSubState=2; markCurrentStepComplete(); renderStepInteractiveMachine();" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-6 py-3 rounded-2xl text-base cursor-pointer">
+                            🔪 步驟 1B：啟動鑽石線鋸，切成薄薄的「晶圓」！
+                        </button>
+                    `;
+                } else {
+                    stage.innerHTML = `
+                        <svg viewBox="0 0 320 220" class="w-full h-full">
+                            <text x="160" y="28" text-anchor="middle" fill="#34D399" font-size="15" font-weight="bold">✨ 亮如鏡子的「矽晶圓」完成！</text>
+                            <!-- 晶圓圓盤 -->
+                            <circle cx="160" cy="118" r="72" fill="url(#waferMirror)" stroke="#38BDF8" stroke-width="4"/>
+                            <!-- 底部平邊 (Notch) -->
+                            <path d="M153 189 L160 183 L167 189" fill="#0F172A"/>
+                            <!-- 反光線條 -->
+                            <path d="M115 80 L145 155" stroke="rgba(255,255,255,0.6)" stroke-width="8" stroke-linecap="round"/>
+                            <path d="M135 72 L165 147" stroke="rgba(255,255,255,0.3)" stroke-width="4" stroke-linecap="round"/>
+                            <defs>
+                                <linearGradient id="waferMirror" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#0EA5E9"/>
+                                    <stop offset="50%" stop-color="#BAE6FD"/>
+                                    <stop offset="100%" stop-color="#0284C7"/>
+                                </linearGradient>
+                            </defs>
+                            <text x="160" y="210" text-anchor="middle" fill="#BAE6FD" font-size="12">厚度不到 1 毫米，比鏡子還要平滑！</text>
+                        </svg>
+                    `;
+                    controls.innerHTML = `
+                        <button onclick="stepSubState=0; renderStepInteractiveMachine();" class="text-sky-600 font-bold text-sm underline cursor-pointer">
+                            🔄 再玩一次拉晶與切片
+                        </button>
+                    `;
+                }
+            }
+
+            // === 步驟 2：塗上魔法感光膠 (0: 未滴藥水 -> 1: 滴上光阻 -> 2: 高速旋轉塗滿) ===
+            else if (currentStep === 1) {
+                const isSpinning = (stepSubState === 2);
+                stage.innerHTML = `
+                    <svg viewBox="0 0 320 220" class="w-full h-full">
+                        <text x="160" y="26" text-anchor="middle" fill="#F472B6" font-size="14" font-weight="bold">
+                            ${stepSubState === 0 ? '準備塗佈「魔法光阻劑」' : stepSubState === 1 ? '已滴入紅色感光藥水！快旋轉甩勻！' : '🌈 均勻塗滿感光保護膜！'}
+                        </text>
+                        <!-- 滴管 -->
+                        <g class="${stepSubState === 2 ? 'opacity-20' : ''}">
+                            <rect x="152" y="34" width="16" height="24" rx="4" fill="#94A3B8"/>
+                            <path d="M156 58 H164 L161 72 H159 Z" fill="#E2E8F0"/>
+                        </g>
+                        <!-- 晶圓平台 -->
+                        <g style="transform-origin: 160px 135px;" class="${isSpinning ? 'animate-spin-fast' : ''}">
+                            <circle cx="160" cy="135" r="65" fill="#38BDF8" stroke="#E0F2FE" stroke-width="3"/>
+                            ${stepSubState === 1 ? '<circle cx="160" cy="135" r="18" fill="#EC4899"/>' : ''}
+                            ${stepSubState === 2 ? '<circle cx="160" cy="135" r="63" fill="#EC4899" opacity="0.85"/><circle cx="160" cy="135" r="45" fill="none" stroke="#FBCFE8" stroke-width="2" stroke-dasharray="10 6"/>' : ''}
+                        </g>
+                    </svg>
+                `;
+                if (stepSubState === 0) {
+                    controls.innerHTML = `
+                        <button onclick="stepSubState=1; renderStepInteractiveMachine();" class="btn-3d bg-pink-500 hover:bg-pink-400 text-white font-black px-6 py-3 rounded-2xl text-base cursor-pointer">
+                            💧 步驟 2A：滴下「魔法感光膠（光阻劑）」
+                        </button>
+                    `;
+                } else if (stepSubState === 1) {
+                    controls.innerHTML = `
+                        <button onclick="stepSubState=2; markCurrentStepComplete(); renderStepInteractiveMachine();" class="btn-3d bg-purple-600 hover:bg-purple-500 text-white font-black px-6 py-3 rounded-2xl text-base cursor-pointer">
+                            🌪️ 步驟 2B：啟動超級陀螺高速旋轉！
+                        </button>
+                    `;
+                } else {
+                    controls.innerHTML = `
+                        <div class="text-emerald-600 font-black text-sm">✨ 離心力把感光膠甩得超級平整！</div>
+                        <button onclick="stepSubState=0; renderStepInteractiveMachine();" class="text-sky-600 font-bold text-sm underline cursor-pointer">
+                            🔄 重新塗佈一次
+                        </button>
+                    `;
+                }
+            }
+
+            // === 步驟 3：光的魔法印刷 (0: 準備光罩 -> 1: 發射極紫外光曝光印出電路) ===
+            else if (currentStep === 2) {
+                const exposed = (stepSubState === 1);
+                stage.innerHTML = `
+                    <svg viewBox="0 0 320 220" class="w-full h-full">
+                        <!-- 光源發射器 -->
+                        <rect x="125" y="10" width="70" height="24" rx="6" fill="#6366F1"/>
+                        <text x="160" y="26" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">EUV 光源機</text>
+
+                        <!-- 光罩 (Mask) -->
+                        <rect x="95" y="52" width="130" height="14" rx="3" fill="#1E293B" stroke="#FACC15" stroke-width="2"/>
+                        <path d="M115 59 H135 M150 59 H170 M185 59 H205" stroke="#FACC15" stroke-width="3"/>
+                        <text x="268" y="63" fill="#FACC15" font-size="11" font-weight="bold">⬅ 電路光罩</text>
+
+                        <!-- 縮小透鏡 -->
+                        <ellipse cx="160" cy="105" rx="48" ry="10" fill="rgba(56, 189, 248, 0.4)" stroke="#7DD3FC" stroke-width="2"/>
+                        <text x="255" y="109" fill="#7DD3FC" font-size="11">⬅ 縮小透鏡</text>
+
+                        <!-- 雷射光束動畫 -->
+                        ${exposed ? `
+                            <polygon points="110,34 210,34 195,105 125,105" fill="rgba(192, 132, 252, 0.45)" class="animate-laser"/>
+                            <polygon points="125,105 195,105 178,175 142,175" fill="rgba(232, 121, 249, 0.65)" class="animate-laser"/>
+                        ` : ''}
+
+                        <!-- 下方晶圓 -->
+                        <ellipse cx="160" cy="182" rx="75" ry="22" fill="#EC4899" stroke="#FBCFE8" stroke-width="2"/>
+                        ${exposed ? `
+                            <!-- 印出來的電路圖案 -->
+                            <g stroke="#FEF08A" stroke-width="2">
+                                <line x1="130" y1="176" x2="190" y2="176"/>
+                                <line x1="120" y1="182" x2="200" y2="182"/>
+                                <line x1="135" y1="188" x2="185" y2="188"/>
+                                <line x1="145" y1="172" x2="145" y2="192"/>
+                                <line x1="175" y1="172" x2="175" y2="192"/>
+                            </g>
+                        ` : ''}
+                    </svg>
+                `;
+                if (!exposed) {
+                    controls.innerHTML = `
+                        <button onclick="stepSubState=1; markCurrentStepComplete(); renderStepInteractiveMachine();" class="btn-3d bg-purple-600 hover:bg-purple-500 text-white font-black px-6 py-3 rounded-2xl text-base cursor-pointer">
+                            🔦 發射神奇紫光，投影電路迷宮！
+                        </button>
+                    `;
+                } else {
+                    controls.innerHTML = `
+                        <div class="text-emerald-600 font-black text-sm">⚡ 成功！奈米級電路圖案已經印在晶圓上了！</div>
+                        <button onclick="stepSubState=0; renderStepInteractiveMachine();" class="text-sky-600 font-bold text-sm underline cursor-pointer">
+                            🔄 再照射一次
+                        </button>
+                    `;
+                }
+            }
+
+            // === 步驟 4：雕刻電路迷宮 (0: 平面層 -> 1: 電漿蝕刻雕刻出立體溝槽) ===
+            else if (currentStep === 3) {
+                const etched = (stepSubState === 1);
+                stage.innerHTML = `
+                    <svg viewBox="0 0 320 220" class="w-full h-full">
+                        <text x="160" y="25" text-anchor="middle" fill="#38BDF8" font-size="14" font-weight="bold">
+                            ${etched ? '⛏️ 電漿刻刀完成！立體電路溝槽出現了！' : '晶圓剖面放大圖（準備進行雕刻）'}
+                        </text>
+
+                        <!-- 電漿噴頭與光束 -->
+                        <rect x="110" y="38" width="100" height="18" rx="4" fill="#64748B"/>
+                        ${etched ? `
+                            <g stroke="#22D3EE" stroke-width="3" stroke-dasharray="6 4">
+                                <line x1="125" y1="56" x2="125" y2="145"/>
+                                <line x1="160" y1="56" x2="160" y2="145"/>
+                                <line x1="195" y1="56" x2="195" y2="145"/>
+                            </g>
+                        ` : ''}
+
+                        <!-- 矽基底 -->
+                        <rect x="50" y="145" width="220" height="45" rx="4" fill="#0284C7"/>
+                        <text x="160" y="173" text-anchor="middle" fill="#E0F2FE" font-size="12" font-weight="bold">矽晶圓地基</text>
+
+                        <!-- 被雕刻的絕緣層與保護罩 -->
+                        ${!etched ? `
+                            <!-- 未蝕刻：整片平平的 -->
+                            <rect x="50" y="115" width="220" height="30" fill="#94A3B8"/>
+                            <!-- 光阻保護蓋 (有三個缺口) -->
+                            <rect x="50" y="102" width="60" height="13" fill="#EC4899"/>
+                            <rect x="135" y="102" width="15" height="13" fill="#EC4899"/>
+                            <rect x="170" y="102" width="15" height="13" fill="#EC4899"/>
+                            <rect x="210" y="102" width="60" height="13" fill="#EC4899"/>
+                        ` : `
+                            <!-- 已蝕刻：出現深深的溝槽！ -->
+                            <rect x="50" y="115" width="60" height="30" fill="#94A3B8"/>
+                            <rect x="135" y="115" width="15" height="30" fill="#94A3B8"/>
+                            <rect x="170" y="115" width="15" height="30" fill="#94A3B8"/>
+                            <rect x="210" y="115" width="60" height="30" fill="#94A3B8"/>
+                            <text x="122" y="135" text-anchor="middle" fill="#FACC15" font-size="11" font-weight="bold">溝</text>
+                            <text x="160" y="135" text-anchor="middle" fill="#FACC15" font-size="11" font-weight="bold">溝</text>
+                            <text x="197" y="135" text-anchor="middle" fill="#FACC15" font-size="11" font-weight="bold">溝</text>
+                        `}
+                    </svg>
+                `;
+                if (!etched) {
+                    controls.innerHTML = `
+                        <button onclick="stepSubState=1; markCurrentStepComplete(); renderStepInteractiveMachine();" class="btn-3d bg-cyan-500 hover:bg-cyan-400 text-slate-900 font-black px-6 py-3 rounded-2xl text-base cursor-pointer">
+                            ⚡ 啟動電漿離子噴射，雕刻電路溝槽！
+                        </button>
+                    `;
+                } else {
+                    controls.innerHTML = `
+                        <div class="text-emerald-600 font-black text-sm">⛏️ 哇！沒有光阻保護的地方都被精準挖出溝槽了！</div>
+                        <button onclick="stepSubState=0; renderStepInteractiveMachine();" class="text-sky-600 font-bold text-sm underline cursor-pointer">
+                            🔄 恢復原狀再刻一次
+                        </button>
+                    `;
+                }
+            }
+
+            // === 步驟 5：鋪設導電高速公路 (0: 空溝槽 -> 1: 填入銅金屬與離子通電) ===
+            else if (currentStep === 4) {
+                const paved = (stepSubState === 1);
+                stage.innerHTML = `
+                    <svg viewBox="0 0 320 220" class="w-full h-full">
+                        <text x="160" y="25" text-anchor="middle" fill="#FBBF24" font-size="14" font-weight="bold">
+                            ${paved ? '🚗 銅線高速公路鋪好囉！電流順暢通車！' : '空蕩蕩的溝槽（還不能導電喔）'}
+                        </text>
+
+                        <!-- 離子粒子動畫 -->
+                        ${paved ? `
+                            <g fill="#FACC15">
+                                <circle cx="122" cy="80" r="5" class="ion-particle"/>
+                                <circle cx="160" cy="70" r="5" class="ion-particle" style="animation-delay:0.25s"/>
+                                <circle cx="197" cy="85" r="5" class="ion-particle" style="animation-delay:0.5s"/>
+                            </g>
+                        ` : ''}
+
+                        <!-- 矽基底 -->
+                        <rect x="50" y="145" width="220" height="45" rx="4" fill="#0284C7"/>
+                        <!-- 牆壁 -->
+                        <rect x="50" y="115" width="60" height="30" fill="#94A3B8"/>
+                        <rect x="135" y="115" width="15" height="30" fill="#94A3B8"/>
+                        <rect x="170" y="115" width="15" height="30" fill="#94A3B8"/>
+                        <rect x="210" y="115" width="60" height="30" fill="#94A3B8"/>
+
+                        <!-- 填入銅金屬導線 -->
+                        ${paved ? `
+                            <rect x="110" y="115" width="25" height="30" fill="#F97316"/>
+                            <rect x="150" y="115" width="20" height="30" fill="#F97316"/>
+                            <rect x="185" y="115" width="25" height="30" fill="#F97316"/>
+                            <!-- 頂部連結銅線 -->
+                            <rect x="110" y="103" width="100" height="12" rx="3" fill="#FB923C"/>
+                            <text x="160" y="113" text-anchor="middle" fill="#FFF" font-size="9" font-weight="bold">⚡ 銅金屬導電層 ⚡</text>
+                        ` : ''}
+                    </svg>
+                `;
+                if (!paved) {
+                    controls.innerHTML = `
+                        <button onclick="stepSubState=1; markCurrentStepComplete(); renderStepInteractiveMachine();" class="btn-3d bg-amber-500 hover:bg-amber-400 text-slate-900 font-black px-6 py-3 rounded-2xl text-base cursor-pointer">
+                            🛣️ 注入導電離子並鋪設「銅金屬高速公路」！
+                        </button>
+                    `;
+                } else {
+                    controls.innerHTML = `
+                        <div class="text-emerald-600 font-black text-sm">⚡ 電流像賽車一樣在銅線裡高速奔跑啦！</div>
+                        <button onclick="stepSubState=0; renderStepInteractiveMachine();" class="text-sky-600 font-bold text-sm underline cursor-pointer">
+                            🔄 重新鋪設一次
+                        </button>
+                    `;
+                }
+            }
+
+            // === 步驟 6：切割、穿盔甲與測試 (0: 整片晶圓 -> 1: 切割成晶粒 -> 2: 穿上黑盔甲並 PASS 測試) ===
+            else if (currentStep === 5) {
+                stage.innerHTML = `
+                    <svg viewBox="0 0 320 220" class="w-full h-full">
+                        ${stepSubState === 0 ? `
+                            <text x="160" y="25" text-anchor="middle" fill="#38BDF8" font-size="14" font-weight="bold">整片晶圓上蓋滿了幾百顆小晶片！</text>
+                            <circle cx="160" cy="120" r="75" fill="#0284C7" stroke="#7DD3FC" stroke-width="3"/>
+                            <!-- 格子線 -->
+                            <g stroke="#FACC15" stroke-width="1.5">
+                                <line x1="115" y1="62" x2="115" y2="178"/><line x1="145" y1="48" x2="145" y2="192"/>
+                                <line x1="175" y1="48" x2="175" y2="192"/><line x1="205" y1="62" x2="205" y2="178"/>
+                                <line x1="95" y1="90" x2="225" y2="90"/><line x1="86" y1="120" x2="234" y2="120"/><line x1="95" y1="150" x2="225" y2="150"/>
+                            </g>
+                        ` : stepSubState === 1 ? `
+                            <text x="160" y="28" text-anchor="middle" fill="#FACC15" font-size="14" font-weight="bold">✂️ 切割完成！取出一顆閃亮的「晶粒 (Die)」</text>
+                            <rect x="115" y="75" width="90" height="90" rx="8" fill="#0EA5E9" stroke="#BAE6FD" stroke-width="3"/>
+                            <rect x="130" y="90" width="60" height="60" rx="4" fill="#1E293B" stroke="#FACC15" stroke-width="2"/>
+                            <text x="160" y="124" text-anchor="middle" fill="#FACC15" font-size="12" font-weight="bold">裸晶粒</text>
+                        ` : `
+                            <text x="160" y="26" text-anchor="middle" fill="#34D399" font-size="15" font-weight="bold">🛡️ 穿上黑色盔甲並通過通電測試！</text>
+                            <!-- 封裝後的晶片 -->
+                            <rect x="105" y="65" width="110" height="110" rx="14" fill="#1E293B" stroke="#64748B" stroke-width="4"/>
+                            <!-- 金屬接腳 -->
+                            <g stroke="#FACC15" stroke-width="5" stroke-linecap="round">
+                                <line x1="125" y1="48" x2="125" y2="65"/><line x1="160" y1="48" x2="160" y2="65"/><line x1="195" y1="48" x2="195" y2="65"/>
+                                <line x1="125" y1="175" x2="125" y2="192"/><line x1="160" y1="175" x2="160" y2="192"/><line x1="195" y1="175" x2="195" y2="192"/>
+                                <line x1="88" y1="85" x2="105" y2="85"/><line x1="88" y1="120" x2="105" y2="120"/><line x1="88" y1="155" x2="105" y2="155"/>
+                                <line x1="215" y1="85" x2="232" y2="85"/><line x1="215" y1="120" x2="232" y2="120"/><line x1="215" y1="155" x2="232" y2="155"/>
+                            </g>
+                            <!-- PASS 綠燈徽章 -->
+                            <rect x="122" y="102" width="76" height="36" rx="8" fill="#10B981"/>
+                            <text x="160" y="126" text-anchor="middle" fill="#FFF" font-size="18" font-weight="900">PASS ✓</text>
+                        `}
+                    </svg>
+                `;
+                if (stepSubState === 0) {
+                    controls.innerHTML = `
+                        <button onclick="stepSubState=1; renderStepInteractiveMachine();" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-6 py-3 rounded-2xl text-base cursor-pointer">
+                            ✂️ 步驟 6A：用精密切割刀切出一顆顆晶片！
+                        </button>
+                    `;
+                } else if (stepSubState === 1) {
+                    controls.innerHTML = `
+                        <button onclick="stepSubState=2; markCurrentStepComplete(); fireConfetti(); renderStepInteractiveMachine();" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-6 py-3 rounded-2xl text-base cursor-pointer">
+                            🛡️ 步驟 6B：穿上黑色盔甲（封裝）並通電測試！
+                        </button>
+                    `;
+                } else {
+                    controls.innerHTML = `
+                        <div class="text-emerald-600 font-black text-sm">🎊 太厲害了！一顆健康的晶片正式誕生囉！</div>
+                        <button onclick="stepSubState=0; renderStepInteractiveMachine();" class="text-sky-600 font-bold text-sm underline cursor-pointer">
+                            🔄 重新操作封裝測試
+                        </button>
+                    `;
+                }
+            }
+        }
+
+        // -----------------------------------------------------------
+        // 6. 工程師檢定測驗邏輯 (5 題情景題 + 證書)
+        // -----------------------------------------------------------
+        const quizQuestions = [
+            {
+                q: '1. 製造晶片最重要、亮得像鏡子一樣的圓盤「晶圓」，主要是用哪一種常見的自然材料提煉出來的？',
+                options: ['A. 海邊的石英砂（裡面含有矽）', 'B. 森林裡的木頭', 'C. 地底下的煤炭'],
+                answer: 0,
+                explanation: '答對了！沙子裡含有豐富的「矽（Silicon）」，經過高溫純化後就會變成純度超高的矽晶圓喔！'
+            },
+            {
+                q: '2. 工程師進入製造晶片的「無塵室」前，為什麼要從頭到腳穿上連身「無塵衣（兔子裝）」？',
+                options: ['A. 因為工廠裡面冷氣太冷了', 'B. 怕頭髮或灰塵掉在晶圓上，把奈米級的電路壓壞', 'C. 為了參加萬聖節變裝派對'],
+                answer: 1,
+                explanation: '太棒了！晶片上的線路比頭髮還要細一萬倍，一粒小灰塵對晶片來說就像一顆大巨石，所以必須保持超級乾淨！'
+            },
+            {
+                q: '3. 在「塗佈光阻」這一步驟中，工廠如何把魔法感光膠均勻地鋪滿整片晶圓？',
+                options: ['A. 拿水彩筆慢慢塗上去', 'B. 滴在中間，然後像陀螺一樣高速旋轉甩勻', 'C. 用吹風機吹乾'],
+                answer: 1,
+                explanation: '沒錯！利用高速旋轉產生的「離心力」，就能把光阻劑鋪得又平、又薄、又均勻！'
+            },
+            {
+                q: '4. 哪一個步驟就像使用「超級縮小燈」，透過光罩把精密的電路迷宮圖案投影印在晶圓上？',
+                options: ['A. 微影曝光（光的魔法印刷）', 'B. 切割晶圓', 'C. 裝箱寄出'],
+                answer: 0,
+                explanation: '完全正確！「微影技術」利用特殊光線穿過光罩與縮小透鏡，把幾十億條電路精準地印在晶圓上！'
+            },
+            {
+                q: '5. 晶片做好之後，最後一步「封裝」幫晶片穿上黑色外殼與金屬接腳，主要的目的是什麼？',
+                options: ['A. 讓晶片看起來比較酷炫', 'B. 保護脆弱的晶片、幫助散熱，並連接到手機或電腦上', 'C. 讓晶片可以浮在水面上'],
+                answer: 1,
+                explanation: '恭喜答對！封裝就像幫晶片穿上堅固的保護盔甲，讓它既安全又能順利與其他零件溝通工作！'
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let questionAnswered = false;
+
+        function initQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            questionAnswered = false;
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('certificate-container').classList.add('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            questionAnswered = false;
+            const qData = quizQuestions[currentQuizIdx];
+            document.getElementById('quiz-q-number').textContent = `第 ${currentQuizIdx + 1} 題 / 共 ${quizQuestions.length} 題`;
+            document.getElementById('quiz-question-text').textContent = qData.q;
+
+            // 更新星星顯示
+            let starsHtml = '';
+            for (let i = 0; i < quizQuestions.length; i++) {
+                starsHtml += i < quizScore ? '<span class="text-amber-400">⭐</span>' : '<span class="text-slate-300">☆</span>';
+            }
+            document.getElementById('quiz-stars').innerHTML = starsHtml;
+
+            // 渲染選項
+            const optionsDiv = document.getElementById('quiz-options');
+            optionsDiv.innerHTML = qData.options.map((opt, idx) => `
+                <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}" 
+                    class="w-full text-left p-4 md:p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 font-bold text-slate-700 text-base md:text-lg transition-all cursor-pointer">
+                    ${opt}
+                </button>
+            `).join('');
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+
+            const qData = quizQuestions[currentQuizIdx];
+            const isCorrect = (selectedIdx === qData.answer);
+            if (isCorrect) quizScore++;
+
+            // 標示對錯顏色
+            qData.options.forEach((_, idx) => {
+                const btn = document.getElementById(`quiz-opt-${idx}`);
+                btn.disabled = true;
+                if (idx === qData.answer) {
+                    btn.className = 'w-full text-left p-4 md:p-5 rounded-2xl border-4 border-emerald-500 bg-emerald-50 font-black text-emerald-900 text-base md:text-lg';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-left p-4 md:p-5 rounded-2xl border-4 border-rose-400 bg-rose-50 font-bold text-rose-800 text-base md:text-lg';
+                } else {
+                    btn.className = 'w-full text-left p-4 md:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-400 text-base md:text-lg';
+                }
+            });
+
+            // 顯示解析
+            const fb = document.getElementById('quiz-feedback');
+            const fbTitle = document.getElementById('quiz-feedback-title');
+            const fbDesc = document.getElementById('quiz-feedback-desc');
+
+            fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-amber-50', 'border-amber-300');
+            if (isCorrect) {
+                fb.classList.add('bg-emerald-50', 'border-emerald-300');
+                fbTitle.className = 'font-black text-lg mb-1 text-emerald-700';
+                fbTitle.textContent = '🎉 答對了！獲得一顆工程師星星 ⭐';
+            } else {
+                fb.classList.add('bg-amber-50', 'border-amber-300');
+                fbTitle.className = 'font-black text-lg mb-1 text-amber-800';
+                fbTitle.textContent = '💡 差一點點！來看看晶片博士的提示：';
+            }
+            fbDesc.textContent = qData.explanation;
+
+            // 更新星星並顯示下一題按鈕
+            let starsHtml = '';
+            for (let i = 0; i < quizQuestions.length; i++) {
+                starsHtml += i < quizScore ? '<span class="text-amber-400">⭐</span>' : '<span class="text-slate-300">☆</span>';
+            }
+            document.getElementById('quiz-stars').innerHTML = starsHtml;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = (currentQuizIdx === quizQuestions.length - 1) ? '領取我的工程師證書 🏆' : '繼續下一題 ➡️';
+        }
+
+        function nextQuestion() {
+            if (currentQuizIdx < quizQuestions.length - 1) {
+                currentQuizIdx++;
+                renderQuizQuestion();
+            } else {
+                showCertificate();
+            }
+        }
+
+        function showCertificate() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('certificate-container').classList.remove('hidden');
+
+            const today = new Date();
+            document.getElementById('cert-date').textContent = `日期：${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+            fireConfetti();
+        }
+
+        function updateCertificateName(val) {
+            const nameEl = document.getElementById('cert-student-name');
+            nameEl.textContent = val.trim() ? val.trim() : '超級小工程師';
+        }
+
+        function resetQuiz() {
+            initQuiz();
+        }
+
+        // -----------------------------------------------------------
+        // 7. 慶祝彩帶特效
+        // -----------------------------------------------------------
+        function fireConfetti() {
+            const colors = ['#FACC15', '#38BDF8', '#F43F5E', '#10B981', '#A855F7', '#FB923C'];
+            for (let i = 0; i < 45; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti rounded-sm';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (2 + Math.random() * 2) + 's';
+                conf.style.animationDelay = (Math.random() * 0.4) + 's';
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 4200);
+            }
+        }
+
+        // 初始化頁面
+        window.onload = function() {
+            renderStepTabs();
+        };
+    </script>
+</body>
+</html>
